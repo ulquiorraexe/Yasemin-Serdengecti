@@ -67,3 +67,46 @@ function reset() {
 function createRandomWeight() {
     return Math.floor(Math.random() * 10) + 1; // Weight between 1 and 10
 }
+
+function info() {
+    const leftWeightInfo = document.getElementById("left-weight");
+    const rightWeightInfo = document.getElementById("right-weight");
+    const tiltAngleInfo = document.getElementById("tilt-angle");
+    leftWeightInfo.textContent = `${leftWeight} kg`;
+    rightWeightInfo.textContent = `${rightWeight} kg`;
+    tiltAngleInfo.textContent = `${tiltAngle.toFixed(1)}°`;
+}
+
+function calculateTorque(weight, distance) {
+    return weight * distance;
+}
+
+function calculateAngle(leftTorque, rightTorque) {
+    const angle = Math.max(-30, Math.min(30, (rightTorque - leftTorque) / 10));
+    return angle;
+}
+
+function changePlankTiltVisual(tiltAngle) {
+    const plank = document.getElementById("seesaw-plank");
+    plank.style.transform = `translateX(-50%) rotate(${tiltAngle}deg)`;
+}
+
+function updateTorques(weight, distanceFromPivot) {
+    if (distanceFromPivot < 0) {
+        leftTorque += calculateTorque(weight, Math.abs(distanceFromPivot));
+        leftWeight += weight;
+    } else if (distanceFromPivot > 0) {
+        rightTorque += calculateTorque(weight, Math.abs(distanceFromPivot));
+        rightWeight += weight;
+    } else {
+        // Object placed at pivot, no torque contribution
+    }
+}
+
+function getCoordinates(event) {
+    const clickable = document.getElementById("clickable");
+    const rect = clickable.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    return { x, y };
+}
