@@ -110,3 +110,102 @@ function getCoordinates(event) {
     const y = event.clientY - rect.top;
     return { x, y };
 }
+
+function createWeightObjectFromData(x, weight, color, zIndex) {
+  const plank = document.getElementById("seesaw-plank");
+  const weightObj = document.createElement("div");
+  let size = 20 + weight * 4;
+  let fontSize = Math.max(8, size / 3.5);
+
+  weightObj.style.width = size + "px";
+  weightObj.style.height = size + "px";
+  weightObj.className = "weight-object";
+  weightObj.style.backgroundColor = color;
+  weightObj.textContent = weight + "kg";
+  weightObj.style.left = x + "px";
+  weightObj.style.top = -size + "px";
+  weightObj.style.fontSize = fontSize + "px";
+  weightObj.style.zIndex = zIndex.toString();
+  weightObj.style.animation = "none";
+
+  plank.appendChild(weightObj);
+}
+
+function createWeightObject(x, weight) {
+  const plank = document.getElementById("seesaw-plank");
+  const weightObj = document.createElement("div");
+  let size = 20 + weight * 4;
+  let fontSize = Math.max(8, size / 3.5);
+
+  const color =
+    colors[
+      Math.floor(Math.random() * colors.length)
+    ];
+
+  weightObj.style.width = size + "px";
+  weightObj.style.height = size + "px";
+  weightObj.className = "weight-object";
+  weightObj.style.backgroundColor = color;
+  weightObj.textContent = weight + "kg";
+  weightObj.style.left = x + "px";
+  weightObj.style.top = -size + "px";
+  weightObj.style.fontSize = fontSize + "px";
+  weightObj.style.zIndex = zIndexCounter.toString();
+
+  plank.appendChild(weightObj);
+
+  objects.push({
+    weight: weight,
+    x: x,
+    color: color,
+    zIndex: zIndexCounter,
+  });
+
+  zIndexCounter += 1;
+}
+
+function handlePlankClick(event) {
+  const { x, y } = getCoordinates(event);
+  const distanceFromPivot = x - 200; // the plank is 400px wide, so pivot is at 200px
+  const weight = createRandomWeight();
+
+  createWeightObject(x, weight);
+  updateTorques(weight, distanceFromPivot);
+  tiltAngle = calculateAngle(leftTorque, rightTorque);
+  changePlankTiltVisual(tiltAngle);
+  info();
+  save();
+
+};
+
+window.addEventListener("DOMContentLoaded", function() {
+  load();
+
+  document
+    .getElementById("clickable")
+    .addEventListener("click", handlePlankClick);
+
+  document
+    .getElementById("reset-btn")
+    .addEventListener("click", reset);
+
+  const clickableArea = document.getElementById('clickable');
+  const weightPreview = document.createElement('div');
+  weightPreview.id = 'weight-preview';
+  document.body.appendChild(weightPreview);
+
+  clickableArea.addEventListener('mousemove', (e) => {
+    weightPreview.style.display = 'block';
+    weightPreview.style.left = e.pageX + 'px';
+    weightPreview.style.top = e.pageY + 'px';
+  });
+
+  clickableArea.addEventListener('mouseleave', () => {
+    weightPreview.style.display = 'none';
+  });
+
+
+  if (!localStorage.getItem('seesawDB')) {
+    info();
+  }
+});
